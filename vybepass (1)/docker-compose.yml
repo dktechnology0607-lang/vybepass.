@@ -1,0 +1,57 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vybepass-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vybepass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vybepass_dev_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-vybepass_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - vybepass_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vybepass -d vybepass_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: vybepass-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - vybepass_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/api.Dockerfile
+    container_name: vybepass-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-vybepass}:${POSTGRES_PASSWORD:-vybepass_dev_secret}@postgres:5432/${POSTGRES_DB:-vybepass_db}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "4000:4000"
+
+volumes:
+  vybepass_pg_data:
+  vybepass_redis_data:

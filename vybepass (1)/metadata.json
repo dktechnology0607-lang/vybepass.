@@ -1,0 +1,6 @@
+{
+  "name": "VYBEPASS",
+  "description": "Every Event. One Pass. Infinite Experiences. Commercial event technology platform, cryptographic digital passes, and college event ecosystem by Apex Technical Solutionz.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
